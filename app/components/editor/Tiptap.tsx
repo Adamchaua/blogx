@@ -5,10 +5,12 @@ import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
 import Toolbar from './Toolbar';
 
-const Tiptap: React.FC<{
-  onChange: (newContent: string) => void;
+interface TiptapProps {
+  onChange: React.Dispatch<string>;
   content: string;
-}> = ({ onChange, content }) => {
+}
+
+const Tiptap: React.FC<TiptapProps> = ({ onChange, content }) => {
   const handleChange = (newContent: string) => {
     onChange(newContent);
   };
@@ -26,9 +28,15 @@ const Tiptap: React.FC<{
   });
   useEffect(() => {
     if (!editor) return;
-    const value = content;
-    if (value) {
-      editor.commands.setContent(value);
+
+    const editorContent = editor.getHTML();
+
+    // Keep the editor in sync with externally loaded content (for example when
+    // opening an existing post), but do not reset Tiptap on every keystroke.
+    // Resetting content after each `onUpdate` moves the selection/cursor to the
+    // end of the document while editing.
+    if (content !== editorContent) {
+      editor.commands.setContent(content, false);
     }
   }, [editor, content]);
 
